@@ -102,11 +102,16 @@ class LoginPlatformListFragment : Fragment(), CoroutineScope {
 
             val platforms = LoginInfo.platformList[mode.name]
                     ?: run {
-                        api.runCatching(activity) {
-                            getRealms(register.loginType.name.lowercase())
-                        } ?: run {
-                            nav.navigateUp()
-                            return@launch
+                        // Use local USOS schools list instead of API for USOS
+                        if (register.loginType == LoginType.USOS) {
+                            UsosSchools.list
+                        } else {
+                            api.runCatching(activity) {
+                                getRealms(register.loginType.name.lowercase())
+                            } ?: run {
+                                nav.navigateUp()
+                                return@launch
+                            }
                         }
                     }
             LoginInfo.platformList[mode.name] = platforms
